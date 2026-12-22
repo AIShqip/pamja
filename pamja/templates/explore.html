@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Eksploro{% endblock %}
+{% block content %}
+<h1 class="page-title">Eksploro grupet</h1>
+
+<div class="form-card" style="max-width:100%; margin-bottom:1.5rem;">
+  <h3 style="margin-bottom:0.75rem;">Bashkohu me një kod ftese</h3>
+  <p class="page-subtitle" style="margin-bottom:0.75rem;">Ke marrë një kod nga një mësues, administrator ose pronar i grupit? Shkruaj këtej.</p>
+  <form method="post" action="{{ url_for('join_by_code') }}" style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+    <input type="text" name="join_code" placeholder="p.sh. A1B2C3D4" required
+           style="flex:1; min-width:200px; text-transform:uppercase;">
+    <button type="submit" class="btn btn-primary">Bashkohu</button>
+  </form>
+</div>
+
+<h2 class="section-title">Grupet publike</h2>
+{% if public_groups %}
+  <div class="grid">
+    {% for g in public_groups %}
+      <div class="card">
+        <h3>{{ g['name'] }}</h3>
+        <p>{{ g['description'] or 'Pa përshkrim.' }}</p>
+        <div class="card-meta">
+          <span>👥 {{ g['member_count'] }} anëtar{{ 'ë' if g['member_count'] != 1 }}</span>
+          <span>nga {{ g['owner_name'] }}</span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="icon">🔍</div>
+    <p>Asnjë grup publik për momentin. Grupet private mund të hapen vetëm me kod ftese.</p>
+  </div>
+{% endif %}
+{% endblock %}

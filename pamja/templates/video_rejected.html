@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Video e refuzuar — Pamja{% endblock %}
+{% block content %}
+<div class="empty-state" style="max-width:560px; margin:3rem auto;">
+  <div class="icon">🚫</div>
+  <h2>Video u refuzua nga moderatori</h2>
+  <p style="margin:0.75rem 0;">
+    Video <strong>"{{ video.title }}"</strong> nuk u aprovua nga moderatorët.
+  </p>
+  {% if video.reject_reason %}
+  <div class="watch-desc" style="text-align:left; border-color:var(--error);">
+    <strong>Arsyeja e refuzimit:</strong><br>
+    {{ video.reject_reason }}
+  </div>
+  {% else %}
+  <p class="page-subtitle">Moderatori nuk ka dhënë arsye të veçantë.</p>
+  {% endif %}
+  <p style="margin-top:1.25rem;">
+    <a href="{{ url_for('group_view', slug=group_slug) }}" class="btn btn-ghost">← Kthehu te grupi</a>
+  </p>
+</div>
+{% endblock %}

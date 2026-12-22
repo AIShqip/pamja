@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Kërkesat për t'u bashkuar{% endblock %}
+{% block content %}
+<div class="group-header">
+  <div>
+    <h1>Kërkesat për t'u bashkuar</h1>
+    <p class="desc">Për grupin: <a href="{{ url_for('group_view', slug=group['slug']) }}" style="color:var(--accent); font-weight:600;">{{ group['name'] }}</a></p>
+  </div>
+  <div class="group-actions">
+    <a href="{{ url_for('group_view', slug=group['slug']) }}" class="btn btn-ghost">← Kthehu te grupi</a>
+  </div>
+</div>
+
+{% if requests %}
+  <div class="member-list">
+    {% for r in requests %}
+      <div class="member-row">
+        <div class="member-info">
+          <div class="avatar">{{ r['full_name'][0]|upper }}</div>
+          <div>
+            <strong>{{ r['full_name'] }}</strong>
+            <span style="color:var(--text-dim); font-size:0.85rem;">@{{ r['username'] }}</span>
+            <div style="color:var(--text-dim); font-size:0.75rem;">Kërkesë: {{ r['created_at'][:16].replace('T', ' ') }}</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <form method="post" action="{{ url_for('review_request', slug=group['slug'], req_id=r['id'], action='approve') }}" class="inline">
+            <button type="submit" class="btn btn-primary btn-sm">Prano</button>
+          </form>
+          <form method="post" action="{{ url_for('review_request', slug=group['slug'], req_id=r['id'], action='reject') }}" class="inline">
+            <button type="submit" class="btn btn-danger btn-sm">Refuzo</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="icon">📭</div>
+    <p>Nuk ka kërkesa në pritje.</p>
+  </div>
+{% endif %}
+{% endblock %}

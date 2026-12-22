@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Regjistrim{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h1 class="page-title">Krijo llogarinë tënde</h1>
+  <form method="post">
+    <div class="form-group">
+      <label for="full_name">Emri dhe mbiemri</label>
+      <input type="text" id="full_name" name="full_name" required autofocus>
+    </div>
+    <div class="form-group">
+      <label for="username">Emri i përdoruesit</label>
+      <input type="text" id="username" name="username" required pattern="[a-z0-9_.]+" title="Shkronja të vogla, numra, pika dhe nën-vija">
+    </div>
+    <div class="form-group">
+      <label for="password">Fjalëkalimi (min. 6 karaktere)</label>
+      <input type="password" id="password" name="password" minlength="6" required>
+    </div>
+    <div class="form-group">
+      <label for="password2">Përsërit fjalëkalimin</label>
+      <input type="password" id="password2" name="password2" minlength="6" required>
+    </div>
+    <button type="submit" class="btn btn-primary" style="width:100%">Regjistrohu</button>
+  </form>
+  <p class="form-footer">Ke tashmë llogari? <a href="{{ url_for('login') }}">Hyr</a></p>
+</div>
+{% endblock %}

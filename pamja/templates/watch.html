@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ video['title'] }}{% endblock %}
+{% block content %}
+<div class="watch-layout">
+  <div>
+    <video class="video-player" controls src="{{ url_for('video_file', video_id=video['id']) }}"></video>
+    <h1 class="watch-title">{{ video['title'] }}</h1>
+    <div class="watch-meta">
+      <a href="{{ url_for('group_view', slug=video['group_slug']) }}" style="color:var(--accent); font-weight:600;">
+        {{ video['group_name'] }}
+      </a>
+      <span>👤 {{ video['uploader_name'] }}</span>
+      <span>👁 {{ view_count }} view{{ 's' if view_count != 1 }}</span>
+      <span>🕒 {{ video['created_at'][:10] }}</span>
+      {% if current_user and current_user['is_moderator'] %}
+        <form method="post" action="{{ url_for('delete_video', video_id=video['id']) }}" class="inline"
+              onsubmit="return confirm('Ta fshish përgjithmonë këtë video?');">
+          <button type="submit" class="btn btn-danger btn-sm">Fshi</button>
+        </form>
+      {% endif %}
+    </div>
+    {% if video['description'] %}
+      <div class="watch-desc">{{ video['description'] }}</div>
+    {% endif %}
+
+    <div class="comments">
+      <h2 class="section-title">Komentet ({{ comments|length }})</h2>
+      <form method="post" action="{{ url_for('add_comment', video_id=video['id']) }}" style="margin-bottom:1rem;">
+        <div class="form-group">
+          <textarea name="body" rows="2" placeholder="Shkruaj një koment…" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Komento</button>
+      </form>
+      {% for c in comments %}
+        <div class="comment">
+          <div class="avatar">{{ c['user_name'][0]|upper }}</div>
+          <div class="comment-body">
+            <div>
+              <span class="comment-author">{{ c['user_name'] }}</span>
+              <span class="comment-time">{{ c['created_at'][:16].replace('T', ' ') }}</span>
+            </div>
+            <div class="comment-text">{{ c['body'] }}</div>
+          </div>
+        </div>
+      {% else %}
+        <p style="color:var(--text-dim); font-size:0.9rem;">Ende pa komente.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <aside>
+    <h2 class="section-title" style="margin-top:0;">Më shumë nga ky grup</h2>
+    {% if related %}
+      <div style="display:flex; flex-direction:column; gap:0.75rem;">
+        {% for r in related %}
+          <a href="{{ url_for('watch', video_id=r['id']) }}" class="card" style="padding:0.85rem;">
+            <strong style="font-size:0.92rem;">{{ r['title'] }}</strong>
+            <p style="font-size:0.8rem; margin-top:0.25rem;">{{ r['uploader_name'] }} · {{ r['created_at'][:10] }}</p>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--text-dim); font-size:0.9rem;">Ende pa tjera video në këtë grup.</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

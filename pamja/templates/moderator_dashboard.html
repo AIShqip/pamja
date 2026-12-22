@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Paneli i Moderatorit — Pamja{% endblock %}
+{% block content %}
+<h1 class="page-title">Paneli i Moderatorit</h1>
+<p class="page-subtitle">Aprovo ose refuzo videot e ngarkuara</p>
+
+{% if videos %}
+<div class="moderator-videos">
+  {% for video in videos %}
+  <div class="moderator-video-card">
+    <div class="moderator-video-info">
+      <h3>{{ video.title }}</h3>
+      <p>
+        nga <strong>{{ video.uploader_name }}</strong> në 
+        <a href="{{ url_for('group_view', slug=video.group_slug) }}">{{ video.group_name }}</a>
+      </p>
+      <p>
+        {{ video.view_count }} shikime · {{ video.comment_count }} komente
+      </p>
+      <p>
+        <span class="status-badge status-{{ video.status }}">
+          {% if video.status == 'pending' %}
+            Në pritje
+          {% elif video.status == 'approved' %}
+            Aprovuar
+          {% else %}
+            Refuzuar
+          {% endif %}
+        </span>
+      </p>
+    </div>
+    <div class="moderator-video-actions">
+      {% if video.status == 'pending' %}
+      <form method="post" action="{{ url_for('approve_video', video_id=video.id) }}" class="inline">
+        <button type="submit" class="btn btn-primary btn-sm">✓ Aprovo</button>
+      </form>
+      <button type="button" class="btn btn-danger btn-sm"
+              onclick="document.getElementById('reject-form-{{ video.id }}').style.display = document.getElementById('reject-form-{{ video.id }}').style.display === 'none' ? 'block' : 'none';">
+        ✗ Refuzo
+      </button>
+      <form method="post" action="{{ url_for('reject_video', video_id=video.id) }}" class="inline"
+            id="reject-form-{{ video.id }}" style="display:none; width:100%; margin-top:0.75rem;">
+        <div class="form-group" style="margin-bottom:0.5rem;">
+          <label for="reason-{{ video.id }}">Arsyeja e refuzimit (dërgohet përdoruesit)</label>
+          <textarea id="reason-{{ video.id }}" name="reason" rows="2"
+                    placeholder="p.sh. Video përmban përmbajtje të përshtatshme..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-danger btn-sm">Dërgo refuzimin</button>
+      </form>
+      {% else %}
+      {% if video.status == 'rejected' and video.reject_reason %}
+      <p class="reject-reason">Arsyeja: {{ video.reject_reason }}</p>
+      {% endif %}
+      <form method="post" action="{{ url_for('delete_video', video_id=video.id) }}" class="inline">
+        <button type="submit" class="btn btn-danger btn-sm">🗑 Fshi</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="icon">🎬</div>
+  <p>Nuk ka video për t'u shqyrtuar.</p>
+</div>
+{% endif %}
+{% endblock %}

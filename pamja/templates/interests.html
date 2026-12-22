@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Interesat{% endblock %}
+{% block content %}
+<div class="group-header">
+  <div>
+    <h1>🎯 Interesat</h1>
+    <p class="desc"> Grupe të interesave të menaxhuara nga moderatorët e platformës. Bashkohu me ato që të interesojnë dhe ndani video me të tjerët me të njëjtin interes.</p>
+  </div>
+  {% if current_user and current_user['is_moderator'] %}
+    <div class="group-actions">
+      <a href="{{ url_for('create_interest') }}" class="btn btn-primary">+ Krijo interes</a>
+    </div>
+  {% endif %}
+</div>
+
+{% if interests %}
+  <div class="grid">
+    {% for i in interests %}
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
+          <h3>{{ i['icon'] }} {{ i['name'] }}</h3>
+        </div>
+        <p>{{ i['description'] or 'Pa përshkrim.' }}</p>
+        <div class="card-meta">
+          <span>👥 {{ i['member_count'] }} anëtar{{ 'ë' if i['member_count'] != 1 }}</span>
+          <span>🎞 {{ i['video_count'] }} video{{ 't' if i['video_count'] != 1 }}</span>
+        </div>
+        <div style="margin-top: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          {% if current_user %}
+            <form method="post" action="{{ url_for('join_interest', interest_id=i['id']) }}" class="inline">
+              <button type="submit" class="btn btn-primary btn-sm">Bashkohu</button>
+            </form>
+          {% else %}
+            <a href="{{ url_for('login', next=url_for('interests')) }}" class="btn btn-primary btn-sm">Bashkohu</a>
+          {% endif %}
+          {% if current_user and current_user['is_moderator'] %}
+            <form method="post" action="{{ url_for('delete_interest', interest_id=i['id']) }}" class="inline"
+                  onsubmit="return confirm('Të fshish këtë interes?');">
+              <button type="submit" class="btn btn-danger btn-sm">Fshi</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="icon">🎯</div>
+    <p>Ende asnjë interes i krijuar. {% if current_user and current_user['is_moderator'] %}Krijo të parin!{% endif %}</p>
+  </div>
+{% endif %}
+{% endblock %}

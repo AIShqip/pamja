@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Hyrje{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h1 class="page-title">Hyr në llogari</h1>
+  <form method="post">
+    <div class="form-group">
+      <label for="username">Emri i përdoruesit</label>
+      <input type="text" id="username" name="username" required autofocus>
+    </div>
+    <div class="form-group">
+      <label for="password">Fjalëkalimi</label>
+      <input type="password" id="password" name="password" required>
+    </div>
+    <button type="submit" class="btn btn-primary" style="width:100%">Hyr</button>
+  </form>
+  <p class="form-footer">Nuk ke llogari? <a href="{{ url_for('register') }}">Regjistrohu</a></p>
+</div>
+{% endblock %}

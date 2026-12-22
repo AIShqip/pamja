@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Krijo grup{% endblock %}
+{% block content %}
+<div class="form-card wide">
+  <h1 class="page-title">Krijo një grup</h1>
+  <p class="page-subtitle">Shkolla, universitete, kompani, komunitete — krijo një hapësirë për njerëzit e tu.</p>
+  <form method="post">
+    <div class="form-group">
+      <label for="name">Emri i grupit *</label>
+      <input type="text" id="name" name="name" placeholder="p.sh. Klasa 7-A, Shkolla 'Asim Vokshi'" required autofocus>
+    </div>
+    <div class="form-group">
+      <label for="description">Përshkrimi</label>
+      <textarea id="description" name="description" rows="3" placeholder="Për çfarë shërben ky grup?"></textarea>
+    </div>
+    <div class="form-group">
+      <label for="group_type">Lloji</label>
+      <select id="group_type" name="group_type">
+        <option value="school">🏫 Shkollë / Klasë</option>
+        <option value="university">🎓 Universitet</option>
+        <option value="company">🏢 Kompani</option>
+        <option value="government">🏛 Institucion shtetëror</option>
+        <option value="community" selected>👥 Komunitet</option>
+        <option value="other">Tjetër</option>
+      </select>
+    </div>
+    <div class="form-group checkbox-row">
+      <input type="checkbox" id="is_private" name="is_private" checked>
+      <label for="is_private">Grup privat (hapet vetëm me kod ftese)</label>
+    </div>
+    <button type="submit" class="btn btn-primary" style="width:100%">Krijo grupin</button>
+  </form>
+</div>
+{% endblock %}

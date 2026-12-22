@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}{{ group['name'] }}{% endblock %}
+{% block content %}
+<div class="group-header">
+  <div>
+    <h1>{{ group['name'] }}
+      <span class="badge {{ 'badge-private' if group['is_private'] else 'badge-public' }}">
+        {{ 'Privat' if group['is_private'] else 'Publik' }}
+      </span>
+    </h1>
+    <p class="desc">{{ group['description'] or '' }}</p>
+    <div class="card-meta">
+      <span>👥 {{ members|length }} anëtar{{ 'ë' if members|length != 1 }}</span>
+      <span>🎞 {{ videos|length }} video{{ 't' if videos|length != 1 }}</span>
+      {% if group['is_private'] and membership['role'] in ('owner', 'teacher') %}
+        <span>🔑 Kod ftese: <strong>{{ group['join_code'] }}</strong></span>
+      {% endif %}
+    </div>
+  </div>
+  <div class="group-actions">
+    {% if can_manage %}
+      <a href="{{ url_for('group_requests', slug=group['slug']) }}" class="btn btn-ghost">
+        📩 Kërkesat{% if pending_count %} ({{ pending_count }}){% endif %}
+      </a>
+      <button class="btn btn-primary" onclick="document.getElementById('upload-modal').classList.add('open')">⬆ Ngarko video</button>
+    {% endif %}
+    {% if membership %}
+      {% if membership['role'] != 'owner' %}
+        <form method="post" action="{{ url_for('leave_group', slug=group['slug']) }}" class="inline"
+              onsubmit="return confirm('Të largohesh nga ky grup?');">
+          <button type="submit" class="btn btn-danger btn-sm">Largohu</button>
+        </form>
+      {% endif %}
+    {% elif current_user %}
+      <form method="post" action="{{ url_for('join_interest', interest_id=group['id']) }}" class="inline">
+        <button type="submit" class="btn btn-primary btn-sm">🔔 Bashkohu për njoftime</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('login', next=request.path) }}" class="btn btn-primary btn-sm">Hyr për t'u bashkuar</a>
+    {% endif %}
+  </div>
+</div>
+
+<h2 class="section-title">Vidot</h2>
+{% if videos %}
+  <div class="grid">
+    {% for v in videos %}
+      <a href="{{ url_for('watch', video_id=v['id']) }}" class="card">
+        <div class="video-thumb">▶</div>
+        <h3>{{ v['title'] }}</h3>
+        <p>{{ v['description'][:100] }}{% if v['description']|length > 100 %}…{% endif %}</p>
+        <div class="card-meta">
+          <span>👤 {{ v['uploader_name'] }}</span>
+          <span>👁 {{ v['view_count'] }}</span>
+          <span>💬 {{ v['comment_count'] }}</span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="icon">🎞</div>
+    <p>Nuk ka video në këtë grup ende.{% if can_manage %} Bëhu i pari që ngarkon një!{% endif %}</p>
+  </div>
+{% endif %}
+
+<h2 class="section-title">Anëtarët</h2>
+{% if can_manage %}
+  <div class="form-card" style="max-width:100%; margin-bottom:1rem;">
+    <h3 style="margin-bottom:0.75rem;">Shto anëtar</h3>
+    <form method="post" action="{{ url_for('add_member', slug=group['slug']) }}" style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+      <input type="text" name="username" placeholder="emri i përdoruesit" required style="flex:1; min-width:180px;">
+      <select name="role" style="width:auto;">
+        <option value="member">Anëtar</option>
+      </select>
+      <button type="submit" class="btn btn-primary">Shto</button>
+    </form>
+  </div>
+{% endif %}
+
+<div class="member-list">
+  {% for m in members %}
+    <div class="member-row">
+      <div class="member-info">
+        <div class="avatar">{{ m['full_name'][0]|upper }}</div>
+        <div>
+          <strong>{{ m['full_name'] }}</strong>
+          <span style="color:var(--text-dim); font-size:0.85rem;">@{{ m['username'] }}</span>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.6rem;">
+        <span class="badge badge-role">Anëtar</span>
+        {% if membership and m['user_id'] != current_user['id'] %}
+          <form method="post" action="{{ url_for('remove_member', slug=group['slug'], user_id=m['user_id']) }}" class="inline"
+                onsubmit="return confirm('Të heqësh {{ m['full_name'] }} nga grupi?');">
+            <button type="submit" class="btn btn-danger btn-sm">Hiq</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+{% if can_manage %}
+<div class="modal-overlay" id="upload-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('upload-modal').classList.remove('open')">✕</button>
+    <h2>Ngarko një video</h2>
+    <form method="post" action="{{ url_for('upload_video', slug=group['slug']) }}" enctype="multipart/form-data">
+      <div class="form-group">
+        <label for="title">Titulli *</label>
+        <input type="text" id="title" name="title" required>
+      </div>
+      <div class="form-group">
+        <label for="description">Përshkrimi</label>
+        <textarea id="description" name="description" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="video">Skedari i videos * (mp4, webm, mov, mkv, avi — deri në 512 MB)</label>
+        <input type="file" id="video" name="video" accept="video/*" required
+               style="width:100%; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:0.5rem; color:var(--text);">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%">Ngarko</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

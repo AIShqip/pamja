@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Pamja{% endblock %} · Pamja</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+</head>
+<body>
+  <header class="navbar">
+    <a href="{{ url_for('index') }}" class="brand">
+      <span class="brand-icon">▶</span> Pamja
+    </a>
+    <nav class="nav-links">
+      {% if current_user %}
+        <a href="{{ url_for('explore') }}">Eksploro</a>
+        <a href="{{ url_for('interests') }}">Interesat</a>
+        {% if current_user.is_moderator %}
+          <a href="{{ url_for('moderator_dashboard') }}">Moderim</a>
+        {% endif %}
+        <a href="{{ url_for('create_group') }}" class="btn btn-primary btn-sm">+ Grup i ri</a>
+        <div class="user-menu">
+          <span class="user-name" title="{{ current_user['username'] }}">{{ current_user['full_name'] }}</span>
+          <form method="post" action="{{ url_for('logout') }}" class="inline">
+            <button type="submit" class="btn btn-ghost btn-sm">Dil</button>
+          </form>
+        </div>
+      {% else %}
+        <a href="{{ url_for('login') }}">Hyr</a>
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Regjistrohu</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      <script>document.querySelectorAll('.flash').forEach(f => setTimeout(() => f.remove(), 5000));</script>
+    {% endif %}
+  {% endwith %}
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <p>Pamja — ndarje e videove për komunitetet shqiptare · versioni 0.1</p>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

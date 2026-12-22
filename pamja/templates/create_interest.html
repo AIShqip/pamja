@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Krijo interes{% endblock %}
+{% block content %}
+<div class="form-card wide">
+  <h1 class="page-title">Krijo një interes të ri</h1>
+  <p class="page-subtitle">Menaxho interesat qendrorisht nga paneli i moderatorit.</p>
+  <form method="post">
+    <div class="form-group">
+      <label for="name">Emri i interesit *</label>
+      <input type="text" id="name" name="name" placeholder="p.sh. Muzika shqiptare, Kuzhina, Sporti" required autofocus>
+    </div>
+    <div class="form-group">
+      <label for="icon">Ikona (emoji)</label>
+      <input type="text" id="icon" name="icon" placeholder="🎵" value="🎯" maxlength="4">
+    </div>
+    <div class="form-group">
+      <label for="description">Përshkrimi</label>
+      <textarea id="description" name="description" rows="3" placeholder="Për çfarë shërben ky interes?"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary" style="width:100%">Krijo interesin</button>
+  </form>
+</div>
+{% endblock %}
