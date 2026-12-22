@@ -134,6 +134,21 @@ def init_db():
         db.execute("ALTER TABLE videos ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'")
     if "reject_reason" not in vcols:
         db.execute("ALTER TABLE videos ADD COLUMN reject_reason TEXT DEFAULT ''")
+    # Migration: mirror backing rows in groups for interests created before the
+    # mirror scheme, so FKs (group_members.group_id, videos.group_id -> groups.id)
+    # resolve for interest ids. Skipped when id or slug would collide. The
+    # try/except makes it safe when several gunicorn workers boot at once.
+    try:
+        db.execute(
+            """
+            INSERT INTO groups (id, name, slug, description, group_type, is_private, owner_id, join_code, created_at)
+            SELECT i.id, i.name, i.slug, i.description, 'community', 1, i.created_by, NULL, i.created_at
+            FROM interests i
+            WHERE NOT EXISTS (SELECT 1 FROM groups g WHERE g.id = i.id OR g.slug = i.slug)
+            """
+        )
+    except sqlite3.IntegrityError:
+        pass
     db.commit()
     db.close()
 
@@ -505,12 +520,24 @@ def create_interest():
             else:
                 base = "".join(c if c.isalnum() else "-" for c in name.lower()).strip("-") or "interes"
                 slug, i = base, 2
-                while db.execute("SELECT 1 FROM interests WHERE slug = ?", (slug,)).fetchone():
+                # avoid collisions in BOTH interests.slug and groups.slug (mirror row)
+                while db.execute("SELECT 1 FROM interests WHERE slug = ?", (slug,)).fetchone() or \
+                        db.execute("SELECT 1 FROM groups WHERE slug = ?", (slug,)).fetchone():
                     slug = f"{base}-{i}"
                     i += 1
+                # Mirror backing row in groups: group_members.group_id and
+                # videos.group_id have FKs to groups(id), so every interest
+                # needs a groups row with the SAME id. is_private=1 keeps the
+                # mirror out of /explore (which lists public groups only).
+                cur = db.execute(
+                    """INSERT INTO groups (name, slug, description, group_type, is_private, owner_id, join_code, created_at)
+                       VALUES (?,?,?,?,1,?,NULL,?)""",
+                    (name, slug, description, "community", current_user()["id"], now()),
+                )
+                mirror_id = cur.lastrowid
                 db.execute(
-                    "INSERT INTO interests (name, slug, description, icon, created_by, created_at) VALUES (?,?,?,?,?,?)",
-                    (name, slug, description, icon, current_user()["id"], now()),
+                    "INSERT INTO interests (id, name, slug, description, icon, created_by, created_at) VALUES (?,?,?,?,?,?,?)",
+                    (mirror_id, name, slug, description, icon, current_user()["id"], now()),
                 )
                 db.commit()
                 flash(f"Interesi '{name}' u krijua!", "success")
@@ -529,6 +556,8 @@ def delete_interest(interest_id):
         flash("Interesi nuk u gjet.", "error")
     else:
         db.execute("DELETE FROM interests WHERE id = ?", (interest_id,))
+        # Drop the mirror group row; ON DELETE CASCADE removes group_members + videos.
+        db.execute("DELETE FROM groups WHERE id = ?", (interest_id,))
         db.commit()
         flash(f"Interesi '{interest['name']}' u fshi.", "success")
     return redirect(url_for("interests"))
